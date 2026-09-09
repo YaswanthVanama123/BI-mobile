@@ -23,8 +23,10 @@ export default function RevenueByRouteScreen() {
   const columns = useMemo(() => [
     { key: 'routeCode', header: 'Route', width: 90 },
     { key: 'invoiced', header: 'Invoiced', align: 'right', width: 100, render: (r) => formatCurrency(r.invoiced) },
-    ...(isAllTime ? [{ key: 'remaining', header: 'Remaining', align: 'right', width: 100, render: (r) => formatCurrency(r.remaining) }] : []),
-    { key: 'pct', header: 'Collected', align: 'right', width: 90, render: (r) => (r.pct != null ? <Badge tone={pctTone(r.pct)}>{formatPercent(r.pct)}</Badge> : '—') },
+    ...(isAllTime ? [
+      { key: 'remaining', header: 'Remaining', align: 'right', width: 100, render: (r) => formatCurrency(r.remaining) },
+      { key: 'pct', header: 'Collected', align: 'right', width: 90, render: (r) => (r.pct != null ? <Badge tone={pctTone(r.pct)}>{formatPercent(r.pct)}</Badge> : '—') },
+    ] : []),
     { key: 'stops', header: 'Stops', align: 'right', width: 60, render: (r) => formatNumber(r.stops) },
     { key: 'customers', header: 'Customers', align: 'right', width: 80, render: (r) => formatNumber(r.customers) },
   ], [isAllTime]);

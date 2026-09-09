@@ -29,8 +29,10 @@ export default function RevenueByCustomerScreen() {
     { key: 'routeCode', header: 'Route', width: 120, render: (r) => (r.routes && r.routes.length ? r.routes.join(', ') : r.routeCode) },
     ...(isAllTime ? [{ key: 'expected', header: 'Expected', align: 'right', width: 100, render: (r) => formatCurrency(r.expected) }] : []),
     { key: 'invoiced', header: 'Invoiced', align: 'right', width: 100, render: (r) => formatCurrency(r.invoiced) },
-    ...(isAllTime ? [{ key: 'remaining', header: 'Remaining', align: 'right', width: 100, render: (r) => formatCurrency(r.remaining) }] : []),
-    { key: 'pct', header: 'Collected', align: 'right', width: 90, render: (r) => (r.pct != null ? <Badge tone={pctTone(r.pct)}>{formatPercent(r.pct)}</Badge> : '—') },
+    ...(isAllTime ? [
+      { key: 'remaining', header: 'Remaining', align: 'right', width: 100, render: (r) => formatCurrency(r.remaining) },
+      { key: 'pct', header: 'Collected', align: 'right', width: 90, render: (r) => (r.pct != null ? <Badge tone={pctTone(r.pct)}>{formatPercent(r.pct)}</Badge> : '—') },
+    ] : []),
     { key: 'invoices', header: 'Invoices', align: 'right', width: 70, render: (r) => formatNumber(r.invoices) },
   ], [isAllTime]);
 
@@ -49,7 +51,9 @@ export default function RevenueByCustomerScreen() {
               {isAllTime ? <StatCard label="Expected (yr)" value={formatCurrency(k.expected)} tone="info" /> : null}
               <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} tone="success" />
               {isAllTime ? <StatCard label="Remaining" value={formatCurrency(k.remaining)} tone={k.remaining > 0 ? 'warning' : 'success'} /> : null}
-              <StatCard label="Collected" value={k.collectedPct != null ? formatPercent(k.collectedPct) : '—'} sublabel={`${formatNumber(k.customers)} customers`} tone={pctTone(k.collectedPct)} />
+              {isAllTime
+                ? <StatCard label="Collected" value={k.collectedPct != null ? formatPercent(k.collectedPct) : '—'} sublabel={`${formatNumber(k.customers)} customers`} tone={pctTone(k.collectedPct)} />
+                : <StatCard label="Customers" value={formatNumber(k.customers)} />}
             </StatGrid>
             <BarChartCard title="Top 12 by invoiced" data={topChart} xKey="customer"
               bars={isAllTime

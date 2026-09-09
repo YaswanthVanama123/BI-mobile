@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Text, StyleSheet } from 'react-native';
 import useApi from '@/hooks/useApi';
 import biService from '@/api/biService';
 import {
@@ -10,20 +11,22 @@ import { useFilters } from '@/context/FiltersContext';
 import { formatMinutes, formatNumber, formatDateShort, statusTone, toNumber } from '@/utils/format';
 import DrillModal from '@/features/revenue/components/DrillModal';
 
+const NotRecorded = () => <Text style={styles.notRecorded}>Not recorded</Text>;
+
 const legColumns = [
   { key: 'fromInvoiceNumber', header: 'From #', width: 100 },
   { key: 'fromCustomer', header: 'From customer', width: 160 },
   { key: 'toInvoiceNumber', header: 'To #', width: 100 },
   { key: 'toCustomer', header: 'To customer', width: 160 },
-  { key: 'fromDeparture', header: 'Departure', width: 90, render: (r) => r.fromDeparture || '-' },
-  { key: 'toArrival', header: 'Next arrival', width: 90, render: (r) => r.toArrival || '-' },
-  { key: 'observedGapMinutes', header: 'Observed gap', align: 'right', width: 100, render: (r) => (r.observedGapMinutes != null ? formatMinutes(r.observedGapMinutes) : '-'), csv: (r) => formatMinutes(r.observedGapMinutes) },
-  { key: 'drivingMinutes', header: 'Driving', align: 'right', width: 80, render: (r) => (r.drivingMinutes != null ? formatMinutes(r.drivingMinutes) : '-'), csv: (r) => formatMinutes(r.drivingMinutes) },
-  { key: 'distanceMiles', header: 'Miles', align: 'right', width: 70, render: (r) => (r.distanceMiles != null ? formatNumber(r.distanceMiles) : '-') },
+  { key: 'fromDeparture', header: 'Departure', width: 100, render: (r) => r.fromDeparture || <NotRecorded /> },
+  { key: 'toArrival', header: 'Next arrival', width: 100, render: (r) => r.toArrival || <NotRecorded /> },
+  { key: 'observedGapMinutes', header: 'Observed gap', align: 'right', width: 100, render: (r) => formatMinutes(r.observedGapMinutes ?? 0), csv: (r) => formatMinutes(r.observedGapMinutes ?? 0) },
+  { key: 'drivingMinutes', header: 'Driving', align: 'right', width: 80, render: (r) => formatMinutes(r.drivingMinutes ?? 0), csv: (r) => formatMinutes(r.drivingMinutes ?? 0) },
+  { key: 'distanceMiles', header: 'Miles', align: 'right', width: 70, render: (r) => formatNumber(r.distanceMiles ?? 0) },
   {
     key: 'extraTimeMinutes', header: 'Extra (idle)', align: 'right', width: 100,
-    render: (r) => (r.extraTimeMinutes != null ? <Badge tone={r.extraTimeMinutes > 15 ? 'warning' : 'neutral'}>{formatMinutes(r.extraTimeMinutes)}</Badge> : '-'),
-    csv: (r) => formatMinutes(r.extraTimeMinutes),
+    render: (r) => <Badge tone={(r.extraTimeMinutes ?? 0) > 15 ? 'warning' : 'neutral'}>{formatMinutes(r.extraTimeMinutes ?? 0)}</Badge>,
+    csv: (r) => formatMinutes(r.extraTimeMinutes ?? 0),
   },
   { key: 'status', header: 'Status', width: 110, render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
 ];
@@ -32,11 +35,11 @@ const summaryColumns = [
   { key: 'date', header: 'Completed', width: 110, render: (r) => formatDateShort(r.date) },
   { key: 'routeCode', header: 'Route', width: 80 },
   { key: 'legCount', header: 'Legs', align: 'right', width: 70, render: (r) => formatNumber(r.legCount) },
-  { key: 'invoiceNumbers', header: 'Invoice #', width: 150, render: (r) => ((r.invoiceNumbers && r.invoiceNumbers.length) ? r.invoiceNumbers.join(', ') : '-') },
-  { key: 'drivingMinutes', header: 'Driving', align: 'right', width: 80, render: (r) => formatMinutes(r.drivingMinutes), csv: (r) => formatMinutes(r.drivingMinutes) },
-  { key: 'observedGapMinutes', header: 'Observed gap', align: 'right', width: 100, render: (r) => formatMinutes(r.observedGapMinutes), csv: (r) => formatMinutes(r.observedGapMinutes) },
-  { key: 'extraTimeMinutes', header: 'Extra (idle)', align: 'right', width: 100, render: (r) => <Badge tone={toNumber(r.extraTimeMinutes) > 60 ? 'warning' : 'neutral'}>{formatMinutes(r.extraTimeMinutes)}</Badge>, csv: (r) => formatMinutes(r.extraTimeMinutes) },
-  { key: 'distanceMiles', header: 'Miles', align: 'right', width: 70, render: (r) => formatNumber(r.distanceMiles) },
+  { key: 'invoiceNumbers', header: 'Invoice #', width: 150, render: (r) => ((r.invoiceNumbers && r.invoiceNumbers.length) ? r.invoiceNumbers.join(', ') : <NotRecorded />) },
+  { key: 'drivingMinutes', header: 'Driving', align: 'right', width: 80, render: (r) => formatMinutes(r.drivingMinutes ?? 0), csv: (r) => formatMinutes(r.drivingMinutes ?? 0) },
+  { key: 'observedGapMinutes', header: 'Observed gap', align: 'right', width: 100, render: (r) => formatMinutes(r.observedGapMinutes ?? 0), csv: (r) => formatMinutes(r.observedGapMinutes ?? 0) },
+  { key: 'extraTimeMinutes', header: 'Extra (idle)', align: 'right', width: 100, render: (r) => <Badge tone={toNumber(r.extraTimeMinutes) > 60 ? 'warning' : 'neutral'}>{formatMinutes(r.extraTimeMinutes ?? 0)}</Badge>, csv: (r) => formatMinutes(r.extraTimeMinutes ?? 0) },
+  { key: 'distanceMiles', header: 'Miles', align: 'right', width: 70, render: (r) => formatNumber(r.distanceMiles ?? 0) },
 ];
 
 const allLegColumns = [
@@ -111,6 +114,14 @@ export default function DriveTimeScreen() {
                 <StatCard label="Distance" value={`${formatNumber(kpi.distance)} mi`} />
               </StatGrid>
 
+              {kpi.unsyncedLegs > 0 ? (
+                <Card>
+                  <Muted>
+                    {formatNumber(kpi.unsyncedLegs)} of {formatNumber(kpi.legs)} legs have no Mapbox distance yet — the customer pair is not in the distance table, so Driving / Miles / Extra show 0 and those legs are excluded from the totals above. Run Sync on Distances / Driving Time to discover and fill them in.
+                  </Muted>
+                </Card>
+              ) : null}
+
               <BarChartCard title="Extra (idle) time by route" subtitle="gap beyond driving, over range" data={perRoute} xKey="routeCode" bars={[{ key: 'extra', label: 'Extra (min)', color: '#F59E0B' }]} valueFormatter={formatMinutes} />
               <BarChartCard title="Driving vs extra by route (min)" data={perRoute} xKey="routeCode"
                 bars={[{ key: 'driving', label: 'Driving (min)', color: '#2563EB' }, { key: 'extra', label: 'Extra (min)', color: '#F59E0B' }]} valueFormatter={formatMinutes} />
@@ -139,3 +150,7 @@ export default function DriveTimeScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  notRecorded: { fontSize: 12.5, color: '#9CA3AF' },
+});

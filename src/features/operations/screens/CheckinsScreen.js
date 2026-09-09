@@ -11,14 +11,16 @@ import { useFilters } from '@/context/FiltersContext';
 import { formatMinutes, formatNumber, formatPercent, formatDateShort, statusTone } from '@/utils/format';
 import InvoiceLinesModal from '@/features/revenue/components/InvoiceLinesModal';
 
+const NotRecorded = () => <Text style={styles.notRecorded}>Not recorded</Text>;
+
 const stopColumns = [
   { key: 'seq', header: '#', align: 'right', width: 50, accessor: (r) => r.__seq },
   { key: 'invoiceNumber', header: 'Invoice #', width: 110 },
   { key: 'customer', header: 'Customer', width: 170 },
-  { key: 'checkIn', header: 'Check-in', width: 90, render: (r) => r.checkIn || '-' },
-  { key: 'checkOut', header: 'Check-out', width: 90, render: (r) => r.checkOut || '-' },
-  { key: 'serviceMinutes', header: 'Service', align: 'right', width: 80, render: (r) => (r.serviceMinutes != null ? formatMinutes(r.serviceMinutes) : '-'), csv: (r) => formatMinutes(r.serviceMinutes) },
-  { key: 'gapToNextMinutes', header: 'Idle to next', align: 'right', width: 90, render: (r) => (r.gapToNextMinutes != null ? formatMinutes(r.gapToNextMinutes) : '-'), csv: (r) => formatMinutes(r.gapToNextMinutes) },
+  { key: 'checkIn', header: 'Check-in', width: 100, render: (r) => r.checkIn || <NotRecorded /> },
+  { key: 'checkOut', header: 'Check-out', width: 100, render: (r) => r.checkOut || <NotRecorded /> },
+  { key: 'serviceMinutes', header: 'Service', align: 'right', width: 80, render: (r) => formatMinutes(r.serviceMinutes ?? 0), csv: (r) => formatMinutes(r.serviceMinutes ?? 0) },
+  { key: 'gapToNextMinutes', header: 'Idle to next', align: 'right', width: 90, render: (r) => formatMinutes(r.gapToNextMinutes ?? 0), csv: (r) => formatMinutes(r.gapToNextMinutes ?? 0) },
   { key: 'elapsedStatus', header: 'Check', width: 110, render: (r) => <Badge tone={statusTone(r.elapsedStatus)}>{r.elapsedStatus}</Badge> },
 ];
 
@@ -26,15 +28,15 @@ const routeSummaryColumns = [
   { key: 'date', header: 'Completed', width: 110, render: (r) => formatDateShort(r.date) },
   { key: 'route', header: 'Route', width: 80 },
   { key: 'stopCount', header: 'Stops', align: 'right', width: 70, render: (r) => formatNumber(r.stopCount) },
-  { key: 'invoiceNumbers', header: 'Invoice #', width: 150, render: (r) => ((r.invoiceNumbers && r.invoiceNumbers.length) ? r.invoiceNumbers.join(', ') : '-') },
-  { key: 'firstCheckIn', header: 'First in', width: 90, render: (r) => r.firstCheckIn || '-' },
-  { key: 'lastCheckOut', header: 'Last out', width: 90, render: (r) => r.lastCheckOut || '-' },
-  { key: 'spanMinutes', header: 'Day span', align: 'right', width: 90, render: (r) => (r.spanMinutes != null ? formatMinutes(r.spanMinutes) : '-'), csv: (r) => formatMinutes(r.spanMinutes) },
-  { key: 'totalServiceMinutes', header: 'Service', align: 'right', width: 80, render: (r) => formatMinutes(r.totalServiceMinutes), csv: (r) => formatMinutes(r.totalServiceMinutes) },
-  { key: 'totalGapMinutes', header: 'Idle', align: 'right', width: 80, render: (r) => formatMinutes(r.totalGapMinutes || 0), csv: (r) => formatMinutes(r.totalGapMinutes || 0) },
+  { key: 'invoiceNumbers', header: 'Invoice #', width: 150, render: (r) => ((r.invoiceNumbers && r.invoiceNumbers.length) ? r.invoiceNumbers.join(', ') : <NotRecorded />) },
+  { key: 'firstCheckIn', header: 'First in', width: 100, render: (r) => r.firstCheckIn || <NotRecorded /> },
+  { key: 'lastCheckOut', header: 'Last out', width: 100, render: (r) => r.lastCheckOut || <NotRecorded /> },
+  { key: 'spanMinutes', header: 'Day span', align: 'right', width: 90, render: (r) => formatMinutes(r.spanMinutes ?? 0), csv: (r) => formatMinutes(r.spanMinutes ?? 0) },
+  { key: 'totalServiceMinutes', header: 'Service', align: 'right', width: 80, render: (r) => formatMinutes(r.totalServiceMinutes ?? 0), csv: (r) => formatMinutes(r.totalServiceMinutes ?? 0) },
+  { key: 'totalGapMinutes', header: 'Idle', align: 'right', width: 80, render: (r) => formatMinutes(r.totalGapMinutes ?? 0), csv: (r) => formatMinutes(r.totalGapMinutes ?? 0) },
   {
     key: 'servicePct', header: 'Service % of day', align: 'right', width: 120,
-    render: (r) => (r.servicePct != null ? <Badge tone={r.servicePct >= 60 ? 'success' : 'warning'}>{formatPercent(r.servicePct)}</Badge> : '-'),
+    render: (r) => <Badge tone={(r.servicePct ?? 0) >= 60 ? 'success' : 'warning'}>{formatPercent(r.servicePct ?? 0)}</Badge>,
   },
   { key: 'flaggedStops', header: 'Flagged', align: 'right', width: 80, render: (r) => (r.flaggedStops ? <Badge tone="warning">{String(r.flaggedStops)}</Badge> : '0') },
 ];
@@ -134,10 +136,10 @@ export default function CheckinsScreen() {
                       <View style={styles.groupMeta}>
                         <Text style={styles.metaText}>{formatDateShort(g.date)}</Text>
                         <Text style={styles.metaText}>{formatNumber(g.stopCount)} stops</Text>
-                        <Text style={styles.metaText}>span {g.spanMinutes != null ? formatMinutes(g.spanMinutes) : '-'}</Text>
-                        <Text style={styles.metaText}>service {formatMinutes(g.totalServiceMinutes)}</Text>
-                        <Text style={styles.metaText}>idle {formatMinutes(g.totalGapMinutes || 0)}</Text>
-                        <Text style={styles.metaText}>{g.firstCheckIn || '-'} → {g.lastCheckOut || '-'}</Text>
+                        <Text style={styles.metaText}>span {formatMinutes(g.spanMinutes ?? 0)}</Text>
+                        <Text style={styles.metaText}>service {formatMinutes(g.totalServiceMinutes ?? 0)}</Text>
+                        <Text style={styles.metaText}>idle {formatMinutes(g.totalGapMinutes ?? 0)}</Text>
+                        <Text style={styles.metaText}>{g.firstCheckIn || 'Not recorded'} → {g.lastCheckOut || 'Not recorded'}</Text>
                       </View>
                     </View>
                     <DataTable columns={stopColumns} rows={g.stops.map((s, i) => ({ ...s, __seq: i + 1 }))} maxRows={200} onRowClick={(r) => r.invoiceNumber && setInvoice(r.invoiceNumber)} />
@@ -162,4 +164,5 @@ const styles = StyleSheet.create({
   groupTitle: { fontSize: 14, fontWeight: '700', color: '#1F2937', marginBottom: 6 },
   groupMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   metaText: { fontSize: 11.5, color: '#6B7280' },
+  notRecorded: { fontSize: 12.5, color: '#9CA3AF' },
 });

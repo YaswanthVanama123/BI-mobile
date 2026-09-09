@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Text, StyleSheet } from 'react-native';
 import useApi from '@/hooks/useApi';
 import biService from '@/api/biService';
 import {
@@ -8,6 +9,9 @@ import { formatCurrency, formatDateShort, formatMinutes, formatNumber } from '@/
 import InvoiceLinesModal from '@/features/revenue/components/InvoiceLinesModal';
 
 const PAGE_SIZE = 50;
+
+const NotSynced = () => <Text style={styles.notSynced}>Not synced</Text>;
+const NotRecorded = () => <Text style={styles.notSynced}>Not recorded</Text>;
 
 const columns = [
   { key: 'serviceDate', header: 'Service date', width: 110, render: (r) => formatDateShort(r.serviceDate) },
@@ -19,12 +23,12 @@ const columns = [
   { key: 'routeId', header: 'Route ID', width: 90 },
   { key: 'stopSequence', header: 'Seq', align: 'right', width: 60, render: (r) => formatNumber(r.stopSequence) },
   { key: 'technicianId', header: 'Technician ID', width: 120 },
-  { key: 'serviceNotes', header: 'Technician type', width: 220, render: (r) => r.serviceNotes || '—' },
-  { key: 'checkIn', header: 'Check-in', width: 150, render: (r) => r.checkIn || '—' },
-  { key: 'checkOut', header: 'Check-out', width: 150, render: (r) => r.checkOut || '—' },
-  { key: 'travelMinutes', header: 'Travel time', align: 'right', width: 100, render: (r) => (r.travelMinutes != null ? formatMinutes(r.travelMinutes) : '—'), csv: (r) => (r.travelMinutes != null ? formatMinutes(r.travelMinutes) : '') },
-  { key: 'travelMiles', header: 'Travel mi', align: 'right', width: 90, render: (r) => (r.travelMiles != null ? formatNumber(r.travelMiles) : '—') },
-  { key: 'serviceCategory', header: 'Service category', width: 180, render: (r) => r.serviceCategory || '—' },
+  { key: 'serviceNotes', header: 'Technician type', width: 220, render: (r) => r.serviceNotes || <NotRecorded /> },
+  { key: 'checkIn', header: 'Check-in', width: 150, render: (r) => r.checkIn || <NotRecorded /> },
+  { key: 'checkOut', header: 'Check-out', width: 150, render: (r) => r.checkOut || <NotRecorded /> },
+  { key: 'travelMinutes', header: 'Travel time', align: 'right', width: 100, render: (r) => (r.travelMinutes != null ? formatMinutes(r.travelMinutes) : <NotSynced />), csv: (r) => (r.travelMinutes != null ? formatMinutes(r.travelMinutes) : '') },
+  { key: 'travelMiles', header: 'Travel mi', align: 'right', width: 100, render: (r) => (r.travelMiles != null ? formatNumber(r.travelMiles) : <NotSynced />), csv: (r) => (r.travelMiles != null ? r.travelMiles : '') },
+  { key: 'serviceCategory', header: 'Service category', width: 180, render: (r) => r.serviceCategory || <NotRecorded /> },
   { key: 'serviceFrequency', header: 'Service frequency', width: 130, render: (r) => r.serviceFrequency || '—' },
   { key: 'servicePhase', header: 'Service phase', width: 120, render: (r) => r.servicePhase || '—' },
   { key: 'revenueAmount', header: 'Revenue', align: 'right', width: 100, render: (r) => formatCurrency(r.revenueAmount), csv: (r) => formatCurrency(r.revenueAmount) },
@@ -62,7 +66,7 @@ export default function DataPullScreen() {
       <FilterBar>
         <DateRangeFilter value={range} onChange={setRange} />
       </FilterBar>
-      <Muted style={{ marginBottom: 8 }}>Chemical cost comes from an external source not yet connected — shown as “—”. Status date is the customer’s most recent activity date. Service phase is derived from frequency.</Muted>
+      <Muted style={{ marginBottom: 8 }}>Travel time / miles are 0 for the first stop of a route-day and for back-to-back stops at the same customer. “Not synced” means the Mapbox distance for that customer pair has not been computed yet — run Sync on Distances / Driving Time; it exports as an empty cell. “Not recorded” means the field is empty on the RouteStar invoice. Chemical cost comes from an external source not yet connected. Status date is the customer’s most recent activity date. Service phase is derived from frequency.</Muted>
 
       <AsyncState loading={loading} error={error} hasData={rows.length > 0} onRetry={reload}>
         <>
@@ -76,3 +80,7 @@ export default function DataPullScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  notSynced: { fontSize: 12.5, color: '#9CA3AF' },
+});
