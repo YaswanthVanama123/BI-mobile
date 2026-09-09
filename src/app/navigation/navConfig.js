@@ -68,7 +68,6 @@ export const NAV = [
     section: 'Governance',
     items: [
       { name: 'Connections', label: 'Data Connections', icon: 'git-network-outline', component: ConnectionsScreen },
-      { name: 'ImportBatches', label: 'Import Batches', icon: 'server-outline', component: ImportBatchesScreen },
       { name: 'SyncStatus', label: 'Sync Status', icon: 'refresh-outline', component: SyncStatusScreen },
     ],
   },
