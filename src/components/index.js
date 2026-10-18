@@ -14,6 +14,7 @@ export { default as Pager } from '@/components/data/Pager';
 export { default as DateRangeFilter } from '@/components/filters/DateRangeFilter';
 export { default as RouteTabs } from '@/components/filters/RouteTabs';
 export { default as Select } from '@/components/filters/Select';
+export { default as SearchSelect } from '@/components/filters/SearchSelect';
 export { default as SearchInput } from '@/components/filters/SearchInput';
 
 export { default as AsyncState } from '@/components/feedback/AsyncState';

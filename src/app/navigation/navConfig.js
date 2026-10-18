@@ -1,5 +1,6 @@
 import DashboardScreen from '@/features/dashboard/screens/DashboardScreen';
 import CheckinsScreen from '@/features/operations/screens/CheckinsScreen';
+import RouteCalendarScreen from '@/features/operations/screens/RouteCalendarScreen';
 import TechnicianUtilizationScreen from '@/features/operations/screens/TechnicianUtilizationScreen';
 import StopsPerTechnicianScreen from '@/features/operations/screens/StopsPerTechnicianScreen';
 import StopVolumeTrendsScreen from '@/features/operations/screens/StopVolumeTrendsScreen';
@@ -21,10 +22,13 @@ import ConnectionsScreen from '@/features/governance/screens/ConnectionsScreen';
 import SyncStatusScreen from '@/features/governance/screens/SyncStatusScreen';
 import UserManagementScreen from '@/features/admin/screens/UserManagementScreen';
 
-export const NAV = [
+const SECTIONS = [
   {
     section: 'Overview',
-    items: [{ name: 'Dashboard', label: 'Dashboard', icon: 'grid-outline', component: DashboardScreen }],
+    items: [
+      { name: 'RouteCalendar', label: 'Dashboard', icon: 'grid-outline', component: RouteCalendarScreen },
+      { name: 'Dashboard', label: 'Dashboard', icon: 'grid-outline', component: DashboardScreen, hidden: true },
+    ],
   },
   {
     section: 'Operations',
@@ -78,5 +82,9 @@ export const NAV = [
     ],
   },
 ];
+
+export const NAV = SECTIONS
+  .map((g) => ({ ...g, items: g.items.filter((it) => !it.hidden) }))
+  .filter((g) => g.items.length > 0);
 
 export const NAV_ITEMS = NAV.flatMap((g) => g.items);
