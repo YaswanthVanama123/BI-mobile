@@ -40,7 +40,7 @@ export default function TechnicianUtilizationScreen() {
 
   return (
     <Screen loading={loading || opts.loading} onRefresh={reload}>
-      <PageHeader title="Technician Utilization" subtitle="On-site service time as a share of each technician's working-day span (first check-in → last check-out)." />
+      <PageHeader title="Technician Utilization" subtitle="Service time + 1 hr lunch as a share of an 8-hour day, per technician (per route-day, summed over the period)." />
       <FilterBar>
         <DateRangeFilter value={range} onChange={setRange} min={opts.data && opts.data.earliestDate} max={opts.data && opts.data.latestDate} />
         <Select label="Route" value={routeCode} onChange={setRouteCode} options={[{ value: 'all', label: 'All routes' }, ...routeCodes.map((r) => ({ value: r, label: r }))]} />

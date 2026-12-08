@@ -7,6 +7,7 @@ import {
 } from '@/components';
 import { useFilters } from '@/context/FiltersContext';
 import { formatCurrency, formatNumber } from '@/utils/format';
+import { rangeLabel } from '@/utils/dateRanges';
 import RouteRevenueModal from '@/features/revenue/components/RouteRevenueModal';
 import CustomerRevenueModal from '@/features/revenue/components/CustomerRevenueModal';
 
@@ -39,7 +40,7 @@ export default function RevenuePerStopScreen() {
 
   return (
     <Screen loading={loading} onRefresh={reload}>
-      <PageHeader title="Revenue per Stop" subtitle="Actual invoiced revenue ÷ stops (closed invoices), overall and by route." />
+      <PageHeader title="Revenue per Stop" subtitle="Invoiced revenue (before tax) ÷ stops, overall and by route. A stop is one closed invoice, including $0 invoices — not a count of physical visits." />
       <FilterBar>
         <DateRangeFilter value={range} onChange={setRange} min={opts.data && opts.data.earliestDate} max={opts.data && opts.data.latestDate} />
         <Select label="Route" value={routeCode} onChange={setRouteCode} options={[{ value: 'all', label: 'All routes' }, ...routeCodes.map((r) => ({ value: r, label: r }))]} />
@@ -49,9 +50,9 @@ export default function RevenuePerStopScreen() {
         {k ? (
           <>
             <StatGrid columns={2}>
-              <StatCard label="Revenue / stop" value={formatCurrency(k.revenuePerStop)} tone="success" />
-              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} />
-              <StatCard label="Stops" value={formatNumber(k.stops)} />
+              <StatCard label="Revenue / stop" value={formatCurrency(k.revenuePerStop)} sublabel="per closed invoice" tone="success" />
+              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} sublabel={`${rangeLabel(range)} · before tax`} />
+              <StatCard label="Stops" value={formatNumber(k.stops)} sublabel="closed invoices, incl. $0" />
               <StatCard label="Routes" value={formatNumber(k.routes)} />
             </StatGrid>
             <BarChartCard title="Revenue per stop by route" data={byRoute} xKey="routeCode" bars={[{ key: 'revenuePerStop', label: 'Rev / stop', color: '#2563EB' }]} />

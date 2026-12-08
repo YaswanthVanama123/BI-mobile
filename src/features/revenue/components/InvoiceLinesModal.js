@@ -3,6 +3,7 @@ import useApi from '@/hooks/useApi';
 import biService from '@/api/biService';
 import { DetailModal, AsyncState, DataTable, StatGrid, StatCard } from '@/components';
 import { formatCurrency, formatNumber, formatDateShort } from '@/utils/format';
+import LineStatusNotice from './LineStatusNotice';
 
 const lineColumns = [
   { key: 'name', header: 'Item', width: 150 },
@@ -38,6 +39,7 @@ export default function InvoiceLinesModal({ invoiceNumber, onClose }) {
               <StatCard label="Tax" value={formatCurrency(data.tax)} />
               <StatCard label="Total" value={formatCurrency(data.total)} tone="success" />
             </StatGrid>
+            <LineStatusNotice invoice={data} />
             <DataTable title={`Items (${(data.lineItems || []).length})`} columns={lineColumns} rows={data.lineItems || []} />
           </>
         ) : null}

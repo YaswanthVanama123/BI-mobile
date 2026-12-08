@@ -7,6 +7,7 @@ import {
 } from '@/components';
 import { useFilters } from '@/context/FiltersContext';
 import { formatCurrency, formatNumber, formatPercent } from '@/utils/format';
+import { rangeLabel } from '@/utils/dateRanges';
 import CustomerRevenueModal from '@/features/revenue/components/CustomerRevenueModal';
 
 const pctTone = (p) => (p == null ? 'neutral' : p >= 90 ? 'success' : p >= 50 ? 'warning' : 'danger');
@@ -49,7 +50,7 @@ export default function RevenueByCustomerScreen() {
           <>
             <StatGrid columns={2}>
               {isAllTime ? <StatCard label="Expected (yr)" value={formatCurrency(k.expected)} tone="info" /> : null}
-              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} tone="success" />
+              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} sublabel={`${rangeLabel(range)} · before tax`} tone="success" />
               {isAllTime ? <StatCard label="Remaining" value={formatCurrency(k.remaining)} tone={k.remaining > 0 ? 'warning' : 'success'} /> : null}
               {isAllTime
                 ? <StatCard label="Collected" value={k.collectedPct != null ? formatPercent(k.collectedPct) : '—'} sublabel={`${formatNumber(k.customers)} customers`} tone={pctTone(k.collectedPct)} />

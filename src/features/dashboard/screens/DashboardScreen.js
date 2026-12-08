@@ -47,10 +47,10 @@ export default function DashboardScreen() {
         {anyData ? (
           <>
             <StatGrid columns={2}>
-              <StatCard label="Invoiced revenue" value={formatCurrency((rk && rk.invoiced) || 0)} sublabel={rk ? `expected ${formatCurrency(rk.expected)}` : ''} tone="success" />
-              <StatCard label="Stops" value={formatNumber((vk && vk.stops) || (rk && rk.stops) || 0)} sublabel={`${formatNumber((vk && vk.routes) || (rk && rk.routes) || 0)} routes`} tone="info" />
-              <StatCard label="Revenue / stop" value={formatCurrency(vk && vk.stops && rk && rk.invoiced ? rk.invoiced / vk.stops : 0)} />
-              <StatCard label="Avg utilization" value={formatPercent((uk && uk.avgUtilizationPct) || 0)} tone={((uk && uk.avgUtilizationPct) || 0) >= 60 ? 'success' : 'warning'} sublabel={`${formatNumber((uk && uk.technicians) || 0)} techs`} />
+              <StatCard label="Invoiced revenue" value={rk ? formatCurrency(rk.invoiced) : 'Unavailable'} sublabel={rk ? `before tax · expected ${formatCurrency(rk.expected)}` : 'revenue could not be loaded'} tone={rk ? 'success' : 'warning'} />
+              <StatCard label="Stops" value={vk || rk ? formatNumber(vk ? vk.stops : rk.invoices) : 'Unavailable'} sublabel={vk || rk ? `${formatNumber(vk ? vk.routes : rk.routes)} routes` : 'stops could not be loaded'} tone="info" />
+              <StatCard label="Revenue / stop" value={rk && vk ? formatCurrency(vk.stops ? rk.invoiced / vk.stops : 0) : 'Unavailable'} sublabel="before tax" />
+              <StatCard label="Avg utilization" value={uk ? formatPercent(uk.avgUtilizationPct) : 'Unavailable'} tone={uk && uk.avgUtilizationPct >= 60 ? 'success' : 'warning'} sublabel={uk ? `${formatNumber(uk.technicians)} techs` : 'could not be loaded'} />
             </StatGrid>
 
             <LineChartCard title="Stop volume by month" data={(volume.data && volume.data.series) || []} xKey="bucket" lines={[{ key: 'stops', label: 'Stops', color: '#2563EB' }]} />

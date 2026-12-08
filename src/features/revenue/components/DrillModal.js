@@ -19,7 +19,8 @@ const invoiceColumns = [
   { key: 'checkIn', header: 'Check-in', width: 100, render: (r) => r.checkIn || '-' },
   { key: 'checkOut', header: 'Check-out', width: 100, render: (r) => r.checkOut || '-' },
   { key: 'lineCount', header: 'Items', align: 'right', width: 60, render: (r) => formatNumber(r.lineCount) },
-  { key: 'total', header: 'Total', align: 'right', width: 100, render: (r) => formatCurrency(r.total) },
+  { key: 'amount', header: 'Revenue', align: 'right', width: 100, render: (r) => formatCurrency(r.amount) },
+  { key: 'total', header: 'Total incl. tax', align: 'right', width: 110, render: (r) => formatCurrency(r.total) },
 ];
 const itemColumns = [
   { key: 'item', header: 'Item', width: 180 },
@@ -72,7 +73,7 @@ export default function DrillModal({ title, subtitle, filter, range, onClose, de
         {k ? (
           <>
             <StatGrid columns={2}>
-              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} tone="success" />
+              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} sublabel={k.billed != null ? `before tax · ${formatCurrency(k.billed)} billed` : 'before tax'} tone="success" />
               <StatCard label="Stops" value={formatNumber(k.stops)} />
               {showCustomers ? <StatCard label="Customers" value={formatNumber(k.customers)} /> : null}
               <StatCard label="Items" value={formatNumber(k.items)} />

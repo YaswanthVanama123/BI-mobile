@@ -7,6 +7,7 @@ import {
 } from '@/components';
 import { useFilters } from '@/context/FiltersContext';
 import { formatCurrency, formatNumber, formatPercent } from '@/utils/format';
+import { rangeLabel } from '@/utils/dateRanges';
 import DrillModal from '@/features/revenue/components/DrillModal';
 
 const pctTone = (p) => (p == null ? 'neutral' : p >= 90 ? 'success' : p >= 50 ? 'warning' : 'danger');
@@ -35,7 +36,7 @@ export default function RevenueByCategoryScreen() {
 
   return (
     <Screen loading={loading} onRefresh={reload}>
-      <PageHeader title="Revenue by Category" subtitle="Invoiced revenue per item for the selected period (Remaining shows on All time). Tap a row for customers, invoices & items." />
+      <PageHeader title="Revenue by Category" subtitle="Invoiced revenue (before tax) per item. If an invoice's line items don't add up to its subtotal, the gap shows as “Not matched to line items”, so rows add up to the same total as other screens. Tap a row for details." />
       <FilterBar>
         <DateRangeFilter value={range} onChange={setRange} min={opts.data && opts.data.earliestDate} max={opts.data && opts.data.latestDate} />
         <Select label="Route" value={routeCode} onChange={setRouteCode} options={[{ value: 'all', label: 'All routes' }, ...routeCodes.map((r) => ({ value: r, label: r }))]} />
@@ -46,7 +47,7 @@ export default function RevenueByCategoryScreen() {
           <>
             <StatGrid columns={2}>
               {isAllTime ? <StatCard label="Expected (yr)" value={formatCurrency(k.expected)} tone="info" /> : null}
-              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} tone="success" />
+              <StatCard label="Invoiced" value={formatCurrency(k.invoiced)} sublabel={`${rangeLabel(range)} · before tax`} tone="success" />
               {isAllTime ? <StatCard label="Remaining" value={formatCurrency(k.remaining)} tone={k.remaining > 0 ? 'warning' : 'success'} /> : null}
               <StatCard label="Categories" value={formatNumber(k.categories)} />
             </StatGrid>

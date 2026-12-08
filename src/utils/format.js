@@ -9,11 +9,12 @@ export function toNumber(value) {
 
 export function formatCurrency(amount) {
   const n = toNumber(amount);
-  return currencyFormatter.format(n ?? 0);
+  return n === null ? '-' : currencyFormatter.format(n);
 }
 
 export function formatCurrencyShort(amount) {
-  const n = toNumber(amount) ?? 0;
+  const n = toNumber(amount);
+  if (n === null) return '-';
   const abs = Math.abs(n);
   if (abs >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
   if (abs >= 1_000) return `$${(n / 1_000).toFixed(1)}k`;

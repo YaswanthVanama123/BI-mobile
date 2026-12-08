@@ -18,6 +18,7 @@ import PayrollHoursScreen from '@/features/cost/screens/PayrollHoursScreen';
 import CustomersScreen from '@/features/reference/screens/CustomersScreen';
 import CustomerOverviewScreen from '@/features/reference/screens/CustomerOverviewScreen';
 import DataPullScreen from '@/features/reference/screens/DataPullScreen';
+import FormulasScreen from '@/features/reference/screens/FormulasScreen';
 import ConnectionsScreen from '@/features/governance/screens/ConnectionsScreen';
 import SyncStatusScreen from '@/features/governance/screens/SyncStatusScreen';
 import UserManagementScreen from '@/features/admin/screens/UserManagementScreen';
@@ -28,6 +29,7 @@ const SECTIONS = [
     items: [
       { name: 'RouteCalendar', label: 'Dashboard', icon: 'grid-outline', component: RouteCalendarScreen },
       { name: 'Dashboard', label: 'Dashboard', icon: 'grid-outline', component: DashboardScreen, hidden: true },
+      { name: 'Formulas', label: 'Formulas', icon: 'calculator-outline', component: FormulasScreen },
     ],
   },
   {
