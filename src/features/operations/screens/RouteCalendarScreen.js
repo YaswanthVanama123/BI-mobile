@@ -69,8 +69,8 @@ function weekSummary(week, byDate) {
   const dates = week.filter(Boolean);
   const rows = dates.map((d) => byDate.get(d)).filter(Boolean);
   if (!rows.length) return null;
-  const t = rows.reduce((a, r) => ({ stops: a.stops + r.stops, revenue: a.revenue + r.revenue, service: a.service + r.serviceMinutes, span: a.span + r.spanMinutes }), { stops: 0, revenue: 0, service: 0, span: 0 });
-  return { key: dates[0], label: `${dayTitle(dates[0])} – ${dayTitle(dates[dates.length - 1])}`, days: rows.length, stops: t.stops, revenue: t.revenue, utilizationPct: t.span ? (t.service / t.span) * 100 : null };
+  const t = rows.reduce((a, r) => ({ stops: a.stops + r.stops, revenue: a.revenue + r.revenue, credited: a.credited + (r.creditedMinutes || 0), available: a.available + (r.availableMinutes || 0) }), { stops: 0, revenue: 0, credited: 0, available: 0 });
+  return { key: dates[0], label: `${dayTitle(dates[0])} – ${dayTitle(dates[dates.length - 1])}`, days: rows.length, stops: t.stops, revenue: t.revenue, creditedMinutes: t.credited, availableMinutes: t.available, utilizationPct: t.available ? Math.round((t.credited / t.available) * 1000) / 10 : null };
 }
 
 const exportColumns = [
@@ -81,6 +81,8 @@ const exportColumns = [
   { key: 'tax', header: 'Tax' },
   { key: 'billed', header: 'Billed incl. tax' },
   { key: 'utilizationPct', header: 'Utilization %' },
+  { key: 'creditedMinutes', header: 'Service + lunch (min)' },
+  { key: 'availableMinutes', header: 'Hours counted (min)' },
   { key: 'serviceMinutes', header: 'On-site (min)' },
   { key: 'spanMinutes', header: 'Day span (min)' },
   { key: 'routes', header: 'Routes' },
@@ -253,7 +255,7 @@ export default function RouteCalendarScreen() {
               <Kpi icon="location-outline" tone="info" label="Stops" value={formatNumber(k.stops)} sub={`${formatNumber(k.avgStopsPerDay)} per day`} />
               <Kpi icon="time-outline" tone="neutral" label="Avg time / stop" value={formatMinutes(k.avgServiceMinutes)} sub="on-site per stop" />
               <Kpi icon="cash-outline" tone="success" label="Revenue" value={formatCurrency(k.revenue)} sub={`${formatCurrency(k.avgRevenuePerDay)} per day · before tax`} />
-              <Kpi icon="speedometer-outline" tone={utilTone(k.utilizationPct)} label="Utilization" value={formatPercent(k.utilizationPct)} sub="(service + 1h lunch) ÷ 8h" progress={k.utilizationPct} />
+              <Kpi icon="speedometer-outline" tone={utilTone(k.utilizationPct)} label="Utilization" value={formatPercent(k.utilizationPct)} sub={`${formatMinutes(k.creditedMinutes)} of ${formatMinutes(k.availableMinutes)} (${formatMinutes(k.workdayMinutes)}/day)`} progress={k.utilizationPct} />
             </StatGrid>
 
             <Card padded={false} style={styles.calendar}>
@@ -313,7 +315,7 @@ export default function RouteCalendarScreen() {
                     <View key={w.key} style={[styles.weekItem, i > 0 && styles.weekDivider]}>
                       <View style={styles.weekLeft}>
                         <Text style={styles.weekLabel}>{w.label}</Text>
-                        <Text style={styles.weekSub}>{formatNumber(w.stops)} stops · {w.days} {w.days === 1 ? 'day' : 'days'}</Text>
+                        <Text style={styles.weekSub}>{formatNumber(w.stops)} stops · {w.days} {w.days === 1 ? 'day' : 'days'} · {shortMinutes(w.creditedMinutes)} of {shortMinutes(w.availableMinutes)}</Text>
                       </View>
                       <View style={styles.weekRight}>
                         <Text style={styles.weekRevenue}>{formatCurrency(w.revenue)}</Text>
