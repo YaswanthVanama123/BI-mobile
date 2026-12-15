@@ -21,6 +21,7 @@ const monthTitle = (ym) => toDate(`${ym}-01`).toLocaleDateString('en-US', { mont
 const dayTitle = (dk) => toDate(dk).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const isWeekend = (dk) => [0, 6].includes(toDate(dk).getDay());
 const utilTone = (p) => (p == null ? 'neutral' : p >= 60 ? 'success' : p >= 40 ? 'warning' : 'danger');
+const shortClock = (t) => (t ? t.replace(':00 ', ' ').replace(' AM', 'a').replace(' PM', 'p') : '—');
 const shortMinutes = (v) => {
   const n = Math.max(0, Math.round(Number(v) || 0));
   const h = Math.floor(n / 60);
@@ -44,6 +45,9 @@ const METRIC_LEGEND = [
   { glyph: '$', label: 'Revenue' },
   { icon: 'location-outline', label: 'Stops' },
   { icon: 'time-outline', label: 'Avg time / stop' },
+  { icon: 'car-outline', label: 'Travel' },
+  { icon: 'log-in-outline', label: 'Opening' },
+  { icon: 'log-out-outline', label: 'Closing' },
   { icon: 'speedometer-outline', label: 'Utilization' },
 ];
 
@@ -86,6 +90,9 @@ const exportColumns = [
   { key: 'serviceMinutes', header: 'On-site (min)' },
   { key: 'spanMinutes', header: 'Day span (min)' },
   { key: 'routes', header: 'Routes' },
+  { key: 'openingTime', header: 'Opening (first check-in)' },
+  { key: 'closingTime', header: 'Closing (last check-out)' },
+  { key: 'travelMinutes', header: 'Travel (min)' },
 ];
 
 function UtilBar({ pct, color, height = 4 }) {
@@ -157,6 +164,9 @@ function DayCell({ date, row, today, top, width, onOpen }) {
         <Text style={styles.revenue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{formatCurrencyShort(row.revenue)}</Text>
         <MetricLine icon="location-outline">{formatNumber(row.stops)}</MetricLine>
         <MetricLine icon="time-outline">{shortMinutes(row.avgServiceMinutes)}</MetricLine>
+        <MetricLine icon="car-outline">{row.travelMinutes == null ? '—' : shortMinutes(row.travelMinutes)}</MetricLine>
+        <MetricLine icon="log-in-outline">{shortClock(row.openingTime)}</MetricLine>
+        <MetricLine icon="log-out-outline">{shortClock(row.closingTime)}</MetricLine>
         <View style={styles.utilWrap}>
           <Text style={[styles.utilText, { color: t.fg }]} numberOfLines={1}>{formatPercent(row.utilizationPct, 0)}</Text>
           <UtilBar pct={row.utilizationPct} color={t.solid} height={3} />
@@ -253,7 +263,7 @@ export default function RouteCalendarScreen() {
             <StatGrid columns={2}>
               <Kpi icon="calendar-outline" tone="info" label="Days worked" value={formatNumber(k.days)} sub={monthTitle(shownMonth)} />
               <Kpi icon="location-outline" tone="info" label="Stops" value={formatNumber(k.stops)} sub={`${formatNumber(k.avgStopsPerDay)} per day`} />
-              <Kpi icon="time-outline" tone="neutral" label="Avg time / stop" value={formatMinutes(k.avgServiceMinutes)} sub="on-site per stop" />
+              <Kpi icon="time-outline" tone="neutral" label="Avg time / stop" value={formatMinutes(k.avgServiceMinutes)} sub={`travel ${k.travelMinutes != null ? formatMinutes(k.travelMinutes) : '—'} total`} />
               <Kpi icon="cash-outline" tone="success" label="Revenue" value={formatCurrency(k.revenue)} sub={`${formatCurrency(k.avgRevenuePerDay)} per day · before tax`} />
               <Kpi icon="speedometer-outline" tone={utilTone(k.utilizationPct)} label="Utilization" value={formatPercent(k.utilizationPct)} sub={`${formatMinutes(k.creditedMinutes)} of ${formatMinutes(k.availableMinutes)} (${formatMinutes(k.workdayMinutes)}/day)`} progress={k.utilizationPct} />
             </StatGrid>
