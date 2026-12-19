@@ -85,7 +85,7 @@ const exportColumns = [
   { key: 'tax', header: 'Tax' },
   { key: 'billed', header: 'Billed incl. tax' },
   { key: 'utilizationPct', header: 'Utilization %' },
-  { key: 'creditedMinutes', header: 'Service + lunch (min)' },
+  { key: 'creditedMinutes', header: 'Service time (min)' },
   { key: 'availableMinutes', header: 'Hours counted (min)' },
   { key: 'serviceMinutes', header: 'On-site (min)' },
   { key: 'spanMinutes', header: 'Day span (min)' },

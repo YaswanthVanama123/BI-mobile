@@ -22,7 +22,7 @@ const columns = [
   { key: 'avgServicePerStop', header: 'Svc/stop', align: 'right', width: 90, render: (r) => formatMinutes(r.avgServicePerStop), csv: (r) => formatMinutes(r.avgServicePerStop) },
   { key: 'hoursPerDay', header: 'Hours per day', align: 'right', width: 100, render: (r) => formatMinutes((r.availableMinutes && r.days ? r.availableMinutes / r.days : 0)), csv: (r) => formatMinutes((r.availableMinutes && r.days ? r.availableMinutes / r.days : 0)) },
   { key: 'availableMinutes', header: 'Hours counted', align: 'right', width: 110, render: (r) => formatMinutes(r.availableMinutes), csv: (r) => formatMinutes(r.availableMinutes) },
-  { key: 'creditedMinutes', header: 'Service + lunch', align: 'right', width: 120, render: (r) => formatMinutes(r.creditedMinutes), csv: (r) => formatMinutes(r.creditedMinutes) },
+  { key: 'creditedMinutes', header: 'Service time', align: 'right', width: 120, render: (r) => formatMinutes(r.creditedMinutes), csv: (r) => formatMinutes(r.creditedMinutes) },
 ];
 
 export default function TechnicianUtilizationScreen() {
@@ -43,7 +43,7 @@ export default function TechnicianUtilizationScreen() {
 
   return (
     <Screen loading={loading || opts.loading} onRefresh={reload}>
-      <PageHeader title="Technician Utilization" subtitle="Service time + 1 hr lunch as a share of an 8-hour day, per technician (per route-day, summed over the period)." />
+      <PageHeader title="Technician Utilization" subtitle="On-site service time as a share of an 8-hour day, per technician (8 hours for every day worked, summed over the period)." />
       <FilterBar>
         <DateRangeFilter value={range} onChange={setRange} min={opts.data && opts.data.earliestDate} max={opts.data && opts.data.latestDate} />
         <Select label="Route" value={routeCode} onChange={setRouteCode} options={[{ value: 'all', label: 'All routes' }, ...routeCodes.map((r) => ({ value: r, label: r }))]} />
